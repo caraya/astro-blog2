@@ -186,7 +186,7 @@ There are two ways to declare custom properties in CSS, and choosing the right o
 ### Standard declarations vs. `@property`
 
 * **Standard (unregistered) declarations** (like `--cluster-gap: 1rem;` inside a rule) are untyped. They accept any arbitrary token value, always inherit down the DOM tree, and have no built-in default unless you repeat a fallback inside every `var()` call.
-* **Registered `@property` declarations** let you define a formal contract for a custom property upfront using three descriptors: **`syntax`** (the allowed CSS type or keyword list), **`initial-value`** (the guaranteed default when the property is unset or given an invalid value), and **`inherits`** (whether child elements inherit the value or reset to the default).
+* **Registered `@property` declarations** let you define a formal contract for a custom property upfront using three descriptors: **`syntax`** (the allowed CSS type or keyword list), **`initial-value`** (the default value when no value is inherited or set), and **`inherits`** (whether children inherit the value: `true` means they do, and `false` means they do not).
 
 ```css
 /* Local component variant: typed to specific keywords, never leaks to nested surfaces */
@@ -402,7 +402,7 @@ Sometimes you want generic element styling *within* a specific region (like rich
 }
 ```
 
-Keep in mind that standard custom properties still inherit across DOM boundaries, including right across `@scope` limits. Combining `@scope` (to contain structural element rules or explicitly reset inherited tokens at a `.not-prose` boundary) with `@property` using `inherits: false` (to stop local component variants from leaking into nested widgets automatically) gives you airtight encapsulation.
+Keep in mind that standard custom properties still inherit across DOM boundaries, including right across `@scope` limits. Combining `@scope` (to contain structural element rules or explicitly reset inherited tokens at a `.not-prose` boundary) with `@property` using `inherits: false` (to stop local component variants from leaking into nested widgets automatically) gives you more explicit control over style leakage.
 
 ## Moving generic logic into values with `if()` and `@function`
 
@@ -442,15 +442,20 @@ In traditional generic CSS, responsive adjustments inside `.flow`, `.cluster`, a
   display: flex;
   flex-wrap: wrap;
   gap: 1.5rem; /* Fallback for non-supporting browsers */
-  gap: var(--cluster-gap, --responsive-space(0.75rem, 1.5rem));
+  gap: --responsive-space(0.75rem, 1.5rem);
 }
 
 .auto-grid {
   display: grid;
   gap: 1.5rem;
-  gap: var(--grid-gap, --responsive-space(1rem, 2rem));
   grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr));
-  grid-template-columns: --auto-tracks(var(--grid-min-item, 16rem));
+}
+
+@supports (gap: --responsive-space(1rem, 2rem)) {
+  .auto-grid {
+    gap: var(--grid-gap, --responsive-space(1rem, 2rem));
+    grid-template-columns: --auto-tracks(var(--grid-min-item, 16rem));
+  }
 }
 ```
 
