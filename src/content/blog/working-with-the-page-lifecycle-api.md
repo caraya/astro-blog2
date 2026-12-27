@@ -5,8 +5,6 @@ tags:
   - web development
   - page lifecycle
 mermaid: true
-status: needs-review
-draft: true
 ---
 
 A browser can suspend, freeze, or discard a background page without direct user interaction. Applications that open network connections, run timers, or maintain unsaved state need to respond to these transitions to preserve work and manage resources reliably.
